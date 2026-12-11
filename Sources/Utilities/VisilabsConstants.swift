@@ -9,7 +9,7 @@ import UIKit
 
 struct VisilabsConstants {
     
-    static let sdkVersion = "4.5.7"
+    static let sdkVersion = "4.5.8"
     static let sdkTypeKey = "sdk_type"
 
     static let HTTP = "http"
