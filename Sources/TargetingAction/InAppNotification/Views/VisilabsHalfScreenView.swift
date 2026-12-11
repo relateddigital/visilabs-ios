@@ -198,7 +198,7 @@ class VisilabsHalfScreenView: UIView {
     
     @objc func copyButtonTapped(_ sender: UIButton) {
         if let code = promotionCodeLabel?.text {
-            UIPasteboard.general.string = code
+            VisilabsHelper.copyToPasteboard(code)
             VisilabsHelper.showCopiedClipboardMessage()
             VisilabsHelper.setCopyButtonFeedback(button: sender)
         }

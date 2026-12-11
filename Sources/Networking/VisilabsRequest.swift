@@ -118,6 +118,14 @@ class VisilabsRequest {
         sendPollRequestHandler(resource: resource, completion: { result, error in completion(result, error) })
     }
 
+    class func sendSpinToWinScriptRequest(timeoutInterval: TimeInterval, completion: @escaping (String?, VisilabsError?) -> Void) {
+        let responseParser: (Data) -> String? = { data in
+            String(data: data, encoding: .utf8)
+        }
+        let resource = VisilabsNetwork.buildResource(endPoint: .spinToWinJs, method: .get, timeoutInterval: timeoutInterval, queryItems: [], headers: [:], parse: responseParser, guid: nil)
+        sendPollRequestHandler(resource: resource, completion: { result, error in completion(result, error) })
+    }
+
     private class func sendPollRequestHandler(resource: VisilabsResource<String>, completion: @escaping (String?, VisilabsError?) -> Void) {
         VisilabsNetwork.apiRequest(resource: resource, failure: { error, _, _ in
             VisilabsLogger.error("API request to \(resource.endPoint) has failed with error \(error)")

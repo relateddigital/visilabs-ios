@@ -44,7 +44,7 @@ class RDCustomWebViewBannerController : VisilabsBaseNotificationViewController {
     
     @objc func didTap(gesture: UITapGestureRecognizer) {
         if !isDismissing && gesture.state == UIGestureRecognizer.State.ended {
-            UIPasteboard.general.string = customWebViewModel?.promocode_banner_text.replacingOccurrences(of: "\'", with: "")
+            VisilabsHelper.copyToPasteboard(customWebViewModel?.promocode_banner_text.replacingOccurrences(of: "\'", with: ""))
             VisilabsHelper.showCopiedClipboardMessage()
         }
     }

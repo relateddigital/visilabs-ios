@@ -391,7 +391,7 @@ extension VisilabsPopupDialogDefaultView {
     }
 
     @objc func copyCodeTextButtonTapped(_ sender: UIButton) {
-        UIPasteboard.general.string = copyCodeTextButton.currentTitle
+        VisilabsHelper.copyToPasteboard(copyCodeTextButton.currentTitle)
          VisilabsHelper.showCopiedClipboardMessage()
         VisilabsHelper.setCopyButtonFeedback(button: copyCodeImageButton)
         
@@ -526,7 +526,7 @@ extension VisilabsPopupDialogDefaultView: UITextFieldDelegate {
     }
 
     @objc func copyCodeAndDismiss() {
-        UIPasteboard.general.string = scratchToWin?.promocode
+        VisilabsHelper.copyToPasteboard(scratchToWin?.promocode)
         VisilabsHelper.showCopiedClipboardMessage()
         DispatchQueue.main.async {
             if let url = URL(string: self.scratchToWin?.iosLink ?? "") {

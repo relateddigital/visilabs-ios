@@ -283,7 +283,7 @@ class VisilabsPopupNotificationViewController: VisilabsBaseNotificationViewContr
         if returnCallback {
             if notification.buttonFunction == VisilabsConstants.copyRedirect {
                 if let promoCode = notification.promotionCode {
-                    UIPasteboard.general.string = promoCode
+                    VisilabsHelper.copyToPasteboard(promoCode)
                     VisilabsHelper.showCopiedClipboardMessage()
                 }
             }
@@ -395,7 +395,7 @@ class VisilabsPopupNotificationViewController: VisilabsBaseNotificationViewContr
                                                  
         if notification.buttonFunction == VisilabsConstants.copyRedirect {
             if let promoCode = notification.promotionCode {
-                UIPasteboard.general.string = promoCode
+                VisilabsHelper.copyToPasteboard(promoCode)
                 VisilabsHelper.showCopiedClipboardMessage()
             }
         }

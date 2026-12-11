@@ -3040,6 +3040,12 @@ SpinToWin.prototype.handleVisibility = function() {
             this.consentContainer.style.display = "none";
             this.emailPermitContainer.style.display = "none";
             this.warning.style.display = "none";
+            if (this.config.taTemplate == "full_spin") {
+                // The form fields are hidden, so the holder collapses to 0px height and the margin-top of the
+                // following title collapses through it. This pushed the absolutely positioned wheel to the bottom
+                // of the screen while spinning. A block formatting context prevents the margin collapse.
+                document.getElementById("wl_custom_fields_holder").style.display = "flow-root";
+            }
         }
     } else {
         if (this.config.taTemplate == "full_spin") {

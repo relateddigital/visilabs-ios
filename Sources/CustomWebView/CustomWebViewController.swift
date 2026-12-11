@@ -290,7 +290,7 @@ extension CustomWebViewController: WKScriptMessageHandler {
                 }
 
                 if method == "copyToClipboard", let couponCode = event["couponCode"] as? String {
-                    UIPasteboard.general.string = couponCode
+                    VisilabsHelper.copyToPasteboard(couponCode)
                     VisilabsHelper.showCopiedClipboardMessage()
                     self.close()
                 }
@@ -314,7 +314,7 @@ extension CustomWebViewController: WKScriptMessageHandler {
 
                 if method == "saveCodeGotten", let code = event["code"] as? String, let mail = event["email"] as? String  {
                     codeGotten = true
-                    UIPasteboard.general.string = code
+                    VisilabsHelper.copyToPasteboard(code)
                     BannerCodeManager.shared.setCustomWebViewCode(code: code)
                     let actionID = self.customWebViewModel?.actId
                     var properties = [String:String]()

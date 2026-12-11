@@ -32,6 +32,7 @@ struct VisilabsConstants {
     static var promotionEndpoint = "\(urlConstant.shared.urlPrefix)/promotion"
     static var remoteConfigEndpoint = "mbls.visilabs.net/rc.json"
     static let pollUrl = "https://mbls.visilabs.net/survey.js"
+    static let spinToWinUrl = "https://mbls.visilabs.net/spin_to_win_modern.js"
 
     // MARK: - UserDefaults Keys
 

@@ -95,6 +95,7 @@ internal class VisilabsHelper {
         VisilabsBasePath.endpoints[.promotion] = "\(httpProtocol)://\(VisilabsConstants.promotionEndpoint)"
         VisilabsBasePath.endpoints[.remote] = "https://\(VisilabsConstants.remoteConfigEndpoint)"
         VisilabsBasePath.endpoints[.pollJs] = VisilabsConstants.pollUrl
+        VisilabsBasePath.endpoints[.spinToWinJs] = VisilabsConstants.spinToWinUrl
     }
     
     static private let dateFormatter = DateFormatter()
@@ -168,6 +169,16 @@ internal class VisilabsHelper {
                 label.removeFromSuperview()
             })
         })
+    }
+    
+    /// Copies a coupon / promotion code to the general pasteboard.
+    /// The item is marked `localOnly` so it is not shared with other devices via Universal Clipboard.
+    static func copyToPasteboard(_ text: String?) {
+        guard let text = text else {
+            UIPasteboard.general.string = nil
+            return
+        }
+        UIPasteboard.general.setItems([["public.utf8-plain-text": text]], options: [.localOnly: true])
     }
     
     static func showCopiedClipboardMessage() {

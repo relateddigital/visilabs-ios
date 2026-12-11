@@ -24,6 +24,7 @@ enum VisilabsEndpoint {
     case remote
     case search
     case pollJs
+    case spinToWinJs
 
 }
 

@@ -135,6 +135,17 @@ class VisilabsTargetingAction {
                   semaphore.signal()
               })
           }
+            else if targetingActionViewModel?.targetingActionType == .spinToWin {
+                VisilabsRequest.sendSpinToWinScriptRequest(timeoutInterval: self.visilabsProfile.requestTimeoutInterval, completion: { (result: String?, _: VisilabsError?) in
+                    if let result = result, !result.isEmptyOrWhitespace {
+                        targetingActionViewModel?.jsContent = result
+                    } else {
+                        // Server script could not be fetched: leave jsContent nil, SpinToWinViewController falls back to the script bundled with the SDK.
+                        VisilabsLogger.warn("spin_to_win.js could not be fetched, falling back to the bundled script")
+                    }
+                    semaphore.signal()
+                })
+            }
             else
             {
                 semaphore.signal()

@@ -46,7 +46,7 @@ class VisilabsSpinToWinCodeBannerController: VisilabsBaseNotificationViewControl
     
     @objc func didTap(gesture: UITapGestureRecognizer) {
         if !isDismissing && gesture.state == UIGestureRecognizer.State.ended {
-            UIPasteboard.general.string = spinToWinModel.bannerCode
+            VisilabsHelper.copyToPasteboard(spinToWinModel.bannerCode)
             VisilabsHelper.showCopiedClipboardMessage()
         }
     }

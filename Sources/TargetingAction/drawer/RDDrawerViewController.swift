@@ -468,7 +468,7 @@ class RDDrawerViewController: VisilabsBaseNotificationViewController {
         guard let item = currentItem else { return }
 
         if !item.staticcode.isEmpty {
-            UIPasteboard.general.string = item.staticcode
+            VisilabsHelper.copyToPasteboard(item.staticcode)
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
                 VisilabsHelper.showCopiedClipboardMessage()
             }

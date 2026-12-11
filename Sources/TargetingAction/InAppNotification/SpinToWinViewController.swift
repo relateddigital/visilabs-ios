@@ -12,6 +12,7 @@ class SpinToWinViewController: VisilabsBaseNotificationViewController {
     
     weak var webView: WKWebView!
     var subsEmail = ""
+    var promotionCodeRequested = false
     var sliceText = ""
     var sliceLink: String? = nil
     
@@ -86,7 +87,15 @@ class SpinToWinViewController: VisilabsBaseNotificationViewController {
             }
             
             try manager.copyItem(at: bundleHtmlUrl, to: htmlUrl)
-            try manager.copyItem(at: bundleJsUrl, to: jsUrl)
+            if let jsContent = spinToWin?.jsContent, !jsContent.isEmptyOrWhitespace {
+                // spin_to_win.js fetched from the server (mbls.visilabs.net)
+                try Data(jsContent.utf8).write(to: jsUrl, options: .atomic)
+                // The script is only needed on disk; do not send it to the page again inside the initSpinToWin JSON.
+                spinToWin?.jsContent = nil
+            } else {
+                // Fallback: script bundled with the SDK (server script could not be fetched)
+                try manager.copyItem(at: bundleJsUrl, to: jsUrl)
+            }
         } catch let error {
             VisilabsLogger.error(error)
             VisilabsLogger.error(error.localizedDescription)
@@ -323,6 +332,13 @@ extension SpinToWinViewController: WKScriptMessageHandler {
                 
                 if method == "getPromotionCode" {
                     
+                    // The wheel can be spun only once per page; repeated bridge calls must not draw a new code.
+                    guard !promotionCodeRequested else {
+                        VisilabsLogger.warn("getPromotionCode was already called, ignoring the repeated call!")
+                        return
+                    }
+                    promotionCodeRequested = true
+                    
                     var index = 0
                     
                     for slice in spinToWin!.slices {
@@ -373,7 +389,7 @@ extension SpinToWinViewController: WKScriptMessageHandler {
                 if method == "copyToClipboard", let couponCode = event["couponCode"] as? String  {
                     DispatchQueue.main.async {
                         self.dismiss(animated: true) {
-                            UIPasteboard.general.string = couponCode
+                            VisilabsHelper.copyToPasteboard(couponCode)
                             VisilabsHelper.showCopiedClipboardMessage()
                         }
                         let sliceLink = event["sliceLink"]

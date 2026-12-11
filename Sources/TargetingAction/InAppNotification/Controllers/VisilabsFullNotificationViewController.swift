@@ -157,7 +157,7 @@ class VisilabsFullNotificationViewController: VisilabsBaseNotificationViewContro
     }
 
     @IBAction func promotionCodeCopied(_ sender: Any) {
-        pasteboard.string = copyTextButton.currentTitle
+        VisilabsHelper.copyToPasteboard(copyTextButton.currentTitle)
         VisilabsHelper.showCopiedClipboardMessage()
         VisilabsHelper.setCopyButtonFeedback(button: copyImageButton)
     }
