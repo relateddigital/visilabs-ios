@@ -20,7 +20,22 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
 
     func application(_ application: UIApplication,
                      didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
+        Visilabs.createAPI(organizationId: "676D325830564761676D453D", profileId: "356467332F6533766975593D",
+                           dataSource: "visistore",
+                           inAppNotificationsEnabled: true,
+                           channel: "IOS",
+                           requestTimeoutInSeconds: 30,
+                           geofenceEnabled: true,
+                           askLocationPermmissionAtStart: true,
+                           maxGeofenceCount: 20,
+                           isIDFAEnabled: true,
+                           loggingEnabled: true,
+                           isTest: false,
+                           captureApiKey: "")
         Euromsg.configure(appAlias: visilabsProfile.appAlias, enableLog: false)
+        // Push tıklamasının (didReceive response) çağrılabilmesi için delegate mutlaka set edilmeli
+        UNUserNotificationCenter.current().delegate = self
+        PushDebugURLProtocol.install()
         InAppHelper.downloadMiniIconImagesAndSave()
         
         if let vlp = DataManager.readVisilabsProfile() {
@@ -68,11 +83,29 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
 
     func application(_ application: UIApplication, didReceiveRemoteNotification userInfo: [AnyHashable: Any]) {
         Euromsg.handlePush(pushDictionary: userInfo)
+        handleLegacyTapIfNeeded(application, userInfo: userInfo)
     }
 
     func application(_ application: UIApplication, didReceiveRemoteNotification userInfo: [AnyHashable: Any],
                      fetchCompletionHandler completionHandler: @escaping (UIBackgroundFetchResult) -> Void) {
         Euromsg.handlePush(pushDictionary: userInfo)
+        handleLegacyTapIfNeeded(application, userInfo: userInfo)
+        completionHandler(.newData)
+    }
+
+    /// UNUserNotificationCenter delegate'i devreye girmezse tıklama bu metoda `.inactive` durumda düşer.
+    private func handleLegacyTapIfNeeded(_ application: UIApplication, userInfo: [AnyHashable: Any]) {
+        guard application.applicationState == .inactive else { return }
+        PushDebug.handleTap(userInfo: userInfo, source: "application(didReceiveRemoteNotification) [inactive]")
+    }
+
+    private static func stateName(_ state: UIApplication.State) -> String {
+        switch state {
+        case .active: return "active"
+        case .inactive: return "inactive"
+        case .background: return "background"
+        @unknown default: return "unknown"
+        }
     }
 
     func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
@@ -84,10 +117,12 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
     // This function will be called right after user tap on the notification
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
                                 withCompletionHandler completionHandler: @escaping () -> Void) {
-        Euromsg.handlePush(pushDictionary: response.notification.request.content.userInfo)
+        let userInfo = response.notification.request.content.userInfo
+        Euromsg.handlePush(pushDictionary: userInfo)
+        PushDebug.handleTap(userInfo: userInfo, source: "userNotificationCenter(didReceive) [app durumu: \(Self.stateName(UIApplication.shared.applicationState))]")
         completionHandler()
     }
-    
+
     func application(_ app: UIApplication, open url: URL, options: [UIApplication.OpenURLOptionsKey : Any] = [:]) -> Bool {
         
         let sendingAppID = options[.sourceApplication]
